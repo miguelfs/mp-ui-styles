@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio · pesquisa moderna · Management Playbook (protótipo)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root {
+  color-scheme: light;
+  --font-ui: "Adwaita Sans", "Inter", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "JetBrainsMono NF", ui-monospace, monospace;
+  --font-chart: var(--font-ui);
+  --page: #f7f7f8; --surface: #ffffff; --surface-2: #f2f2f4; --line: #e4e4e7; --shadow: 0 1px 2px rgba(16,16,20,.05), 0 1px 1px rgba(16,16,20,.03);
+  --ink: #18181b; --ink-2: #66666d; --grid: #e7e7e7; --axis: #c2c2c2;
+  --accent: #18181b; --accent-fg: #fff; --sel: #eef4fd;
+  --series-1: #257de0; --series-2: #f47230;
+  --mix-1: #00b894; --mix-2: #f2a600; --mix-3: #ee7fac; --mix-4: #008a17; --mix-5: #6a4ce2;
+  --regime: rgba(25,25,25,.05); --muted-series: #b4b4b8;
+  --status-good: #0aac23; --status-good-ink: #006c10; --status-warn: #fbb315; --status-warn-ink: #8a5a00; --status-crit: #dc3c3d;
+  --mark: #fff1c2; --inference-bg: #fafaf7;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --surface-2: #222224; --line: #2e2e31; --shadow: none;
+  --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --accent: #efefef; --accent-fg: #111; --sel: #1d2735;
+  --series-1: #338ced; --series-2: #e76624;
+  --mix-1: #00a888; --mix-2: #d28e05; --mix-3: #e24d8b; --mix-4: #0aac23; --mix-5: #9887ef;
+  --regime: rgba(239,239,239,.06); --muted-series: #555558;
+  --status-good-ink: #53c556; --status-warn-ink: #fbb315;
+  --mark: rgba(242,166,0,.28); --inference-bg: #1d1d1b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 var(--font-ui); }
+button, select, textarea, input { font: inherit; color: inherit; }
+.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+.side { border-right: 1px solid var(--line); background: var(--surface); padding: 14px 10px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px; }
+.logo { display: flex; gap: 10px; align-items: center; font-weight: 650; padding: 4px 8px 16px; }
+.logo i { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: inline-block; position: relative; }
+.logo i::after { content: ''; position: absolute; inset: 7px 5px; border-left: 2px solid var(--accent-fg); border-right: 2px dashed var(--accent-fg); }
+.side small { color: var(--ink-2); font-size: 11.5px; padding: 10px 8px 4px; text-transform: uppercase; letter-spacing: .05em; }
+.side button[data-mp-tab] { display: flex; gap: 10px; align-items: center; text-align: left; background: none; border: 0; border-radius: 7px; padding: 7px 8px; cursor: pointer; color: var(--ink-2); }
+.side button[data-mp-tab] span.k { margin-left: auto; font-size: 11px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.side button[data-mp-tab]:hover { background: var(--surface-2); color: var(--ink); }
+.side button[data-mp-tab].is-active { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.side .grow { flex: 1; }
+.side .foot { font-size: 12px; color: var(--ink-2); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.side .foot button, .side .foot a { background: none; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; cursor: pointer; text-align: left; color: var(--ink-2); text-decoration: none; }
+.content { display: grid; grid-template-columns: minmax(0, 1fr) 0; transition: grid-template-columns .2s; }
+.content.is-open { grid-template-columns: minmax(0, 1fr) 360px; }
+.mainwrap { padding: 0 28px 48px; min-width: 0; }
+.bar { display: flex; align-items: center; gap: 8px; height: 56px; border-bottom: 1px solid var(--line); margin: 0 -28px 18px; padding: 0 28px; background: var(--surface); position: sticky; top: 0; z-index: 5; }
+.crumbs { color: var(--ink-2); }
+.crumbs b { color: var(--ink); font-weight: 600; }
+.bar .sp { flex: 1; }
+.pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink); cursor: default; white-space: nowrap; }
+.pill em { color: var(--ink-2); font-style: normal; margin-right: 4px; }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.ghost:hover { background: var(--surface-2); }
+h1 { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin: 6px 0 2px; }
+.lede { color: var(--ink-2); margin: 0 0 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+.mp-section-label { font-weight: 600; font-size: 13px; margin: 18px 0 6px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.mp-legend { font-size: 12.5px; color: var(--ink); font-weight: 400; }
+.mp-legend-note { font-size: 12px; }
+.mp-grid-multiples { --mp-gap: 12px; }
+.mp-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 6px; }
+.mp-panel-title { display: flex; gap: 6px; align-items: baseline; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.mp-range { color: var(--ink-2); font-weight: 400; font-size: 12px; }
+.mp-badge { font-size: 11px; font-weight: 500; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--ink-2); margin-left: auto; }
+.mp-badge.is-experimental { color: var(--status-warn-ink); background: color-mix(in srgb, var(--status-warn) 16%, transparent); }
+.mp-badge.is-insufficient { color: var(--status-crit); background: color-mix(in srgb, var(--status-crit) 12%, transparent); }
+.mp-badge.is-secondary { background: none; border: 1px dashed var(--line); }
+.mp-tooltip, .mp-hovercard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+.mp-tip-title { font-weight: 600; margin-bottom: 4px; }
+.mp-tip-row strong { min-width: 5ch; }
+.mp-tip-foot { margin-top: 6px; color: var(--ink-2); font-size: 12px; }
+.mp-hovercard { max-width: 380px; }
+.mp-card-meta { display: flex; gap: 4px; margin-bottom: 6px; }
+.mp-card-title { font-weight: 600; }
+.mp-card-quote { margin: 6px 0; line-height: 1.55; }
+.mp-card-foot { color: var(--ink-2); font-size: 11.5px; font-family: var(--font-mono); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+.mp-chip { border-radius: 999px; background: var(--surface-2); padding: 1px 9px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.mp-chip.is-warn { color: var(--status-warn-ink); background: color-mix(in srgb, var(--status-warn) 15%, transparent); }
+.mp-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+.mp-btn:hover { background: var(--surface-2); }
+.mp-btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.mp-btn-primary:hover { background: var(--accent); opacity: .9; }
+.mp-btn:disabled { opacity: .4; cursor: default; }
+.mp-question { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px; box-shadow: var(--shadow); }
+.mp-input { width: 100%; background: transparent; border: 0; resize: none; outline: none; font-size: 16px; line-height: 1.45; }
+.mp-question-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.mp-question-row .mp-btn-primary { margin-left: auto; }
+.mp-select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 5px 8px; }
+.mp-progress { color: var(--ink-2); margin: 14px 4px; font-size: 13px; }
+.mp-progress::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--series-1); border-right-color: transparent; margin-right: 8px; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.mp-answer { transition: opacity .2s; }
+.mp-banner { background: var(--sel); border-radius: 10px; padding: 8px 12px; margin: 14px 0 0; font-size: 13px; }
+.mp-block { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+.mp-block-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; }
+.mp-block-kicker { font-weight: 650; font-size: 15px; }
+.mp-block-sub { color: var(--ink-2); font-size: 12.5px; }
+.mp-facts { border-left: 4px solid var(--ink); }
+.mp-inference { background: var(--inference-bg); border: 1.5px dashed var(--axis); box-shadow: none; }
+.mp-notfact { border: 1px solid var(--axis); border-radius: 999px; padding: 0 8px; font-weight: 600; color: var(--ink); }
+.mp-abstain { background: var(--surface-2); box-shadow: none; }
+.mp-fact-list { margin: 0; padding-left: 20px; }
+.mp-fact { margin: 6px 0; line-height: 1.6; }
+.mp-verified { color: var(--status-good-ink); margin-left: 8px; font-size: 12px; white-space: nowrap; }
+.mp-cite { border: 0; background: var(--sel); color: var(--series-1); font-size: 11px; font-weight: 650; border-radius: 5px; min-width: 18px; padding: 0 4px; margin: 0 1px; cursor: pointer; vertical-align: 2px; line-height: 16px; }
+.mp-cite:hover, .mp-cite:focus { background: var(--series-1); color: #fff; outline: none; }
+.mp-level { border-top: 1px solid var(--line); padding: 10px 0; }
+.mp-level:first-of-type { border-top: 0; }
+.mp-level-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+.mp-level.is-insufficient .mp-level-item { color: var(--ink-2); }
+.mp-level-item { padding: 3px 0 3px 2px; font-size: 13.5px; }
+.mp-level-period { color: var(--ink-2); margin-right: 8px; font-variant-numeric: tabular-nums; }
+.mp-outcome { padding: 4px 0; font-size: 13.5px; }
+.mp-outcome-res { color: var(--ink-2); font-size: 12px; }
+.mp-muted { color: var(--ink-2); }
+.mp-state { color: var(--ink-2); }
+.mp-warnings { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.mp-inference-text { margin: 2px 0 10px; font-size: 15px; line-height: 1.6; }
+.mp-mini-head { font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
+.mp-assumptions ul { margin: 4px 0 10px; padding-left: 20px; }
+.mp-method { color: var(--ink-2); font-size: 12.5px; }
+.mp-actions { display: flex; gap: 8px; }
+.mp-meta { margin-top: 14px; color: var(--ink-2); font-size: 12px; font-family: var(--font-mono); line-height: 1.7; }
+.evid { border-left: 1px solid var(--line); background: var(--surface); overflow: hidden; height: 100vh; position: sticky; top: 0; }
+.evid-inner { width: 360px; height: 100%; overflow: auto; padding: 16px 16px 40px; }
+.mp-ev-head { font-weight: 650; margin-bottom: 8px; }
+.mp-source { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.mp-source-title { display: block; font-weight: 600; font-size: 13px; cursor: pointer; }
+.mp-source-meta { color: var(--ink-2); font-size: 12px; }
+.mp-source-span { padding: 6px 8px; margin: 6px 0 0; font-size: 13px; background: var(--surface-2); border-radius: 7px; display: flex; gap: 8px; justify-content: space-between; }
+.mp-source-span.is-hit { background: var(--mark); }
+.mp-link { background: none; border: 0; color: var(--series-1); cursor: pointer; white-space: nowrap; padding: 0; font-size: 12.5px; }
+.mp-quote { margin: 6px 0; font-size: 14px; }
+.mp-empty { color: var(--ink-2); font-style: italic; }
+.mp-ev-note { color: var(--ink-2); font-size: 12px; margin-top: 8px; }
+.evid-inner > .mp-btn { width: 100%; margin-top: 4px; }
+.mp-table { font-size: 13px; }
+.mp-table th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px; border-bottom: 1px solid var(--line); padding: 8px 12px 8px 0; position: sticky; top: 0; background: var(--surface); }
+.mp-table td { border-bottom: 1px solid var(--line); padding: 9px 12px 9px 0; vertical-align: top; }
+.mp-table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; margin-top: 14px; }
+.mp-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.mp-tile-label { color: var(--ink-2); font-size: 13px; }
+.mp-tile-value { font-size: 30px; font-weight: 650; letter-spacing: -.01em; display: flex; gap: 10px; align-items: center; margin: 2px 0; }
+.mp-tile-value .mp-badge { margin-left: 0; font-size: 11.5px; }
+.mp-tile-empty { font-size: 19px; font-weight: 650; color: var(--ink-2); margin: 8px 0 4px; }
+.mp-tile-sub { color: var(--ink-2); font-size: 12.5px; }
+.mp-saydo-body { margin-top: 14px; }
+.mp-fail-list { padding-left: 20px; }
+.mp-fail-list li { margin: 4px 0; }
+.mp-viewer-box { background: var(--surface); border-radius: 14px; padding: 16px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.mp-viewer-top { padding-bottom: 10px; font-weight: 600; }
+.mp-viewer-link { color: var(--series-1); font-weight: 400; font-size: 13px; }
+.mp-viewer-page { background: #fff; color: #222; border: 1px solid var(--line); border-radius: 4px; padding: 28px 36px; font-family: "Noto Serif", serif; font-size: 14px; }
+.mp-viewer-page .mp-viewer-line { background: #e9e9e9; }
+.mp-viewer-page mark { background: #ffe58a; }
+.mp-viewer-note { color: var(--ink-2); font-size: 12px; margin-top: 8px; }
+.proto { position: fixed; right: 14px; bottom: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: var(--status-warn-ink); box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" role="tablist">
+    <div class="logo"><i></i>Management Playbook</div>
+    <small>Análise</small>
+    <button type="button" data-mp-tab="timeline">Linha do tempo <span class="k">1</span></button>
+    <button type="button" data-mp-tab="saydo">Dito vs Feito <span class="k">2</span></button>
+    <button type="button" data-mp-tab="ask" class="is-active">Perguntar <span class="k">3</span></button>
+    <small>Confiança</small>
+    <button type="button" data-mp-tab="evals">Avaliações <span class="k">4</span></button>
+    <div class="grow"></div>
+    <div class="foot">
+      <span>Base de 2026-12-15 · política v1</span>
+      <button type="button" data-mp-theme data-light="Tema claro" data-dark="Tema escuro">Tema escuro</button>
+      <a href="index.html">← Outros estilos</a>
+    </div>
+  </nav>
+  <div class="content is-open" data-mp-evidence-wrap>
+    <div class="mainwrap">
+      <div class="bar">
+        <span class="crumbs">Empresas / <b>Petrobras</b></span>
+        <span class="sp"></span>
+        <span class="pill"><em>Executivos</em>CEO + CFO</span>
+        <span class="pill"><em>Período</em>2015–2025</span>
+        <span class="pill"><em>Data-base</em>hoje</span>
+        <span class="pill"><em>Trecho</em>todos</span>
+        <button type="button" class="ghost" data-mp-evidence-toggle>Evidências</button>
+      </div>
+      <section data-mp-view="timeline">
+        <div style="display:flex;justify-content:space-between;align-items:end"><div><h1>Linha do tempo</h1><p class="lede">Como o discurso de cada executivo mudou, trimestre a trimestre. Clique num ponto para ver a citação.</p></div><button type="button" class="ghost" data-mp-table>Ver tabela</button></div>
+        <div class="card"><div data-mp="timeline"></div></div>
+      </section>
+      <section data-mp-view="saydo" hidden>
+        <h1>Dito vs Feito</h1><p class="lede">O que a gestão disse que faria, contra o que fez e reportou.</p>
+        <div data-mp="saydo"></div>
+      </section>
+      <section data-mp-view="ask" hidden>
+        <h1>Perguntar</h1><p class="lede">Fatos citados primeiro. Análogos por nível. Inferência separada, com premissas e n.</p>
+        <div data-mp="ask" style="max-width:860px"></div>
+      </section>
+      <section data-mp-view="evals" hidden>
+        <h1>Avaliações</h1><p class="lede">Quanto confiar em cada parte, com n e intervalos.</p>
+        <div data-mp="evals"></div>
+      </section>
+    </div>
+    <aside class="evid"><div class="evid-inner"><div data-mp="evidence"></div></div></aside>
+  </div>
+</div>
+<div class="proto">Protótipo · dados e citações fictícios</div>
+<script src="shared.js"></script>
+</body>
+</html>

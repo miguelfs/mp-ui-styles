@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management Playbook · escolha de estilo</title>
+<style>
+body { margin: 0; font: 15px/1.5 "Adwaita Sans", "Noto Sans", system-ui, sans-serif; background: #f7f7f8; color: #18181b; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 48px 32px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+p.lede { color: #66666d; margin: 0 0 28px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+a.card { display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 18px 20px; }
+a.card:hover { border-color: #18181b; }
+.card h2 { margin: 0 0 4px; font-size: 18px; }
+.card .tag { font-size: 12px; color: #66666d; text-transform: uppercase; letter-spacing: .06em; }
+.card p { margin: 8px 0 0; color: #3f3f46; font-size: 14px; }
+.sw { height: 64px; border-radius: 8px; margin-bottom: 12px; }
+.s1 { background: #101214; border-top: 6px solid #f0b43c; font: 12px "JetBrainsMono NF", monospace; color: #e6e6e1; padding: 8px; box-sizing: border-box; }
+.s2 { background: linear-gradient(90deg, #fff 0 20%, #f7f7f8 20% 75%, #fff 75%); border: 1px solid #e4e4e7; }
+.s3 { background: #fbf9f4; border-top: 3px double #1f1c17; font: italic 20px "Noto Serif", serif; padding: 10px; box-sizing: border-box; color: #1f1c17; }
+.s4 { background: #fff; border-top: 8px solid #111; font: 700 34px/1 "Nimbus Sans", Helvetica, sans-serif; letter-spacing: -.03em; padding-top: 8px; box-sizing: border-box; }
+ul { color: #66666d; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Escolha um estilo</h1>
+  <p class="lede">The same four views (Timeline, Say vs Do, Ask, Evals), with the same fictitious data and charts, in four visual directions. Hover the citations [n], click points on the timeline, uncheck a source and click "Refazer", press 1–4 and /, and toggle the theme.</p>
+  <div class="grid">
+    <a class="card" href="1-mesa-terminal.html"><div class="sw s1">MPB&gt; PETR4 · SELIC 15,00 ▲</div><span class="tag">1 · Mesa</span><h2>Dense terminal</h2><p>Bloomberg-style. Dark by default, monospace, function keys, evidence always open on the right, maximum density.</p></a>
+    <a class="card" href="2-estudio-research.html"><div class="sw s2"></div><span class="tag">2 · Estúdio</span><h2>Modern research</h2><p>AlphaSense/Linear-style. Light, sans, side nav, cards, a collapsible evidence drawer. The direction recommended in 08-ui.md.</p></a>
+    <a class="card" href="3-nota-editorial.html"><div class="sw s3">o que a gestão diz, e o que faz</div><span class="tag">3 · Nota</span><h2>Editorial research note</h2><p>Reads like a sell-side note: serif prose, sources in the margin as side notes, numbered figures, inference set off with a dashed rule.</p></a>
+    <a class="card" href="4-grade-suico.html"><div class="sw s4">0,71</div><span class="tag">4 · Grade</span><h2>Swiss grid</h2><p>Typographic and monochrome: a 12-column grid, heavy rules, very large numbers. The fact vs inference split uses solid vs dashed rules.</p></a>
+  </div>
+  <ul>
+    <li>All four use the same chart palette (dataviz skill). Validated on every surface: no FAILs. On the light surfaces the colours sit below 3:1, so there are direct labels + a table.</li>
+    <li>Fictitious data and quotes. Static HTML, no dependencies: open locally.</li>
+  </ul>
+</div>
+</body>
+</html>

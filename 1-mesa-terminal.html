@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa · terminal denso · Management Playbook (protótipo)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root {
+  color-scheme: light;
+  --font-ui: "JetBrainsMono NF", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-chart: var(--font-ui);
+  --page: #e9e9e3; --surface: #f4f4f0; --surface-2: #e7e7e0; --line: #c9c9c0;
+  --ink: #16181a; --ink-2: #5c5f62; --grid: #dcdcd4; --axis: #b4b4aa;
+  --chrome: #8a5a00; --chrome-bg: #16181a; --chrome-fg: #f4f4f0;
+  --series-1: #257de0; --series-2: #f47230;
+  --mix-1: #00b894; --mix-2: #f2a600; --mix-3: #ee7fac; --mix-4: #008a17; --mix-5: #6a4ce2;
+  --regime: rgba(22,24,26,.06); --muted-series: #a3a39b;
+  --status-good: #0aac23; --status-good-ink: #006c10; --status-warn: #fbb315; --status-warn-ink: #8a5a00; --status-crit: #dc3c3d;
+  --mark: rgba(242,166,0,.28);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #08090a; --surface: #101214; --surface-2: #181b1e; --line: #2a2e33;
+  --ink: #e6e6e1; --ink-2: #8e949a; --grid: #22262a; --axis: #3a3f45;
+  --chrome: #f0b43c; --chrome-bg: #f0b43c; --chrome-fg: #08090a;
+  --series-1: #338ced; --series-2: #e76624;
+  --mix-1: #00a888; --mix-2: #d28e05; --mix-3: #e24d8b; --mix-4: #0aac23; --mix-5: #9887ef;
+  --regime: rgba(230,230,225,.06); --muted-series: #5b6066;
+  --status-good: #0aac23; --status-good-ink: #53c556; --status-warn: #fbb315; --status-warn-ink: #fbb315; --status-crit: #dc3c3d;
+  --mark: rgba(240,180,60,.30);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font: 12px/1.45 var(--font-ui); font-variant-numeric: tabular-nums; }
+button, select, textarea, input { font: inherit; color: inherit; }
+.top { display: flex; align-items: center; gap: 0; border-bottom: 1px solid var(--line); background: var(--surface); height: 28px; }
+.brand { background: var(--chrome-bg); color: var(--chrome-fg); font-weight: 800; padding: 0 10px; height: 100%; display: flex; align-items: center; letter-spacing: .06em; }
+.ticker { display: flex; gap: 18px; padding: 0 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; flex: 1; }
+.ticker b { color: var(--ink); font-weight: 600; }
+.ticker .up { color: var(--chrome); }
+.top button { background: none; border: 0; border-left: 1px solid var(--line); height: 100%; padding: 0 10px; cursor: pointer; color: var(--ink-2); }
+.top button:hover { color: var(--ink); background: var(--surface-2); }
+.fkeys { display: flex; border-bottom: 1px solid var(--line); background: var(--surface); }
+.fkeys button { background: none; border: 0; border-right: 1px solid var(--line); padding: 5px 14px; cursor: pointer; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.fkeys button kbd { color: var(--chrome); margin-right: 6px; font-weight: 700; }
+.fkeys button.is-active { background: var(--chrome-bg); color: var(--chrome-fg); }
+.fkeys button.is-active kbd { color: inherit; }
+.fkeys .filters { margin-left: auto; display: flex; gap: 0; }
+.fkeys .filters span { border-left: 1px solid var(--line); padding: 5px 10px; color: var(--ink-2); }
+.fkeys .filters span b { color: var(--ink); font-weight: 600; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 330px; height: calc(100vh - 28px - 27px - 22px); }
+main { overflow: auto; padding: 10px 12px 24px; }
+aside { border-left: 1px solid var(--line); background: var(--surface); overflow: auto; padding: 8px 10px; }
+.status { position: fixed; bottom: 0; left: 0; right: 0; height: 22px; border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-2); display: flex; gap: 16px; align-items: center; padding: 0 10px; font-size: 11px; }
+.status kbd { color: var(--chrome); font-weight: 700; }
+.status .proto { margin-left: auto; color: var(--status-warn-ink); }
+.view-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); margin-bottom: 8px; padding-bottom: 4px; }
+.view-head h1 { font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: .08em; color: var(--chrome); }
+.view-head button { background: none; border: 1px solid var(--line); padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
+.mp-section-label { text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-size: 10.5px; margin: 10px 0 3px; border-top: 1px solid var(--grid); padding-top: 5px; display: flex; gap: 16px; align-items: center; }
+.mp-legend { font-size: 11px; color: var(--ink); }
+.mp-legend-inline { text-transform: none; letter-spacing: 0; }
+.mp-legend-note { font-size: 10.5px; }
+.mp-grid-multiples { --mp-gap: 0; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.mp-panel { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 6px 2px; background: var(--surface); }
+.mp-panel-title { display: flex; gap: 6px; align-items: baseline; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+.mp-range { color: var(--ink-2); }
+.mp-badge { border: 1px solid currentColor; padding: 0 4px; font-size: 10px; text-transform: uppercase; color: var(--ink-2); margin-left: auto; }
+.mp-badge.is-experimental { color: var(--status-warn-ink); }
+.mp-badge.is-insufficient { color: var(--status-crit); }
+.mp-badge.is-secondary { color: var(--ink-2); border-style: dotted; }
+.mp-tooltip, .mp-hovercard { background: var(--surface-2); border: 1px solid var(--axis); padding: 6px 8px; font-size: 11px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.mp-tip-title { color: var(--chrome); text-transform: uppercase; font-size: 10.5px; margin-bottom: 3px; }
+.mp-tip-row strong { min-width: 6ch; }
+.mp-tip-foot { margin-top: 4px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 3px; }
+.mp-card-meta { display: flex; gap: 4px; margin-bottom: 3px; }
+.mp-card-title { color: var(--chrome); }
+.mp-card-quote { margin: 4px 0; }
+.mp-card-foot { color: var(--ink-2); font-size: 10.5px; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; }
+.mp-chip { border: 1px solid var(--line); padding: 0 5px; color: var(--ink-2); font-size: 11px; white-space: nowrap; }
+.mp-chip.is-warn { color: var(--status-warn-ink); border-color: currentColor; }
+.mp-btn { background: var(--surface-2); border: 1px solid var(--line); padding: 2px 10px; cursor: pointer; text-transform: uppercase; font-size: 11px; }
+.mp-btn:hover { border-color: var(--ink-2); }
+.mp-btn-primary { background: var(--chrome-bg); color: var(--chrome-fg); border-color: var(--chrome-bg); font-weight: 700; }
+.mp-btn:disabled { opacity: .4; cursor: default; }
+.mp-question { border: 1px solid var(--line); background: var(--surface); padding: 6px 8px; }
+.mp-input { width: 100%; background: transparent; border: 0; resize: none; outline: none; font-size: 13px; }
+.mp-input::before { content: '>'; }
+.mp-question-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.mp-question-row .mp-btn-primary { margin-left: auto; }
+.mp-select { background: var(--surface-2); border: 1px solid var(--line); padding: 1px 4px; }
+.mp-progress { color: var(--chrome); margin: 6px 0; }
+.mp-progress::before { content: '▌ '; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.mp-answer { transition: opacity .2s; }
+.mp-banner { border: 1px solid var(--chrome); color: var(--chrome); padding: 3px 8px; margin: 8px 0; }
+.mp-block { margin-top: 10px; background: var(--surface); padding: 6px 10px 8px; }
+.mp-block-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.mp-block-kicker { text-transform: uppercase; letter-spacing: .1em; font-weight: 800; font-size: 11px; }
+.mp-block-sub { color: var(--ink-2); font-size: 11px; }
+.mp-facts { border-left: 3px solid var(--ink); }
+.mp-analogues { border-left: 3px solid var(--ink-2); }
+.mp-inference { border: 1px dashed var(--ink-2); border-left: 3px dashed var(--chrome); background: transparent; }
+.mp-inference .mp-block-kicker { color: var(--chrome); }
+.mp-notfact { color: var(--chrome); text-transform: uppercase; font-weight: 700; }
+.mp-notfact::before { content: '— '; }
+.mp-abstain { border: 3px double var(--line); }
+.mp-fact-list { margin: 0; padding-left: 22px; }
+.mp-fact { margin: 3px 0; }
+.mp-verified { color: var(--status-good-ink); margin-left: 8px; font-size: 10.5px; }
+.mp-cite { background: none; border: 1px solid var(--axis); color: var(--series-1); font-size: 10px; padding: 0 3px; margin: 0 1px; cursor: pointer; vertical-align: 1px; line-height: 1.2; }
+.mp-cite:hover, .mp-cite:focus { background: var(--series-1); color: var(--surface); outline: none; }
+.mp-level { border-top: 1px solid var(--grid); padding: 5px 0; }
+.mp-level-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.mp-level-head strong { text-transform: uppercase; min-width: 9ch; }
+.mp-level.is-insufficient .mp-level-item { color: var(--ink-2); }
+.mp-level-item { padding: 2px 0 2px 12px; }
+.mp-level-period { color: var(--ink-2); margin-right: 8px; }
+.mp-outcome { padding: 2px 0 2px 12px; }
+.mp-outcome-res { color: var(--ink-2); font-size: 10.5px; }
+.mp-muted { color: var(--ink-2); }
+.mp-state { color: var(--ink-2); }
+.mp-warnings { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.mp-inference-text { margin: 2px 0 6px; font-size: 12.5px; }
+.mp-mini-head { text-transform: uppercase; color: var(--ink-2); font-size: 10.5px; }
+.mp-assumptions ul { margin: 2px 0 6px; padding-left: 18px; }
+.mp-method { color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 4px; }
+.mp-actions { display: flex; gap: 6px; }
+.mp-meta { margin-top: 10px; color: var(--ink-2); font-size: 11px; border-top: 1px solid var(--line); padding-top: 4px; }
+.mp-ev-head { text-transform: uppercase; letter-spacing: .08em; color: var(--chrome); font-size: 11px; margin-bottom: 6px; }
+.mp-source { border-top: 1px solid var(--grid); padding: 5px 0; }
+.mp-source-title { display: block; font-weight: 600; cursor: pointer; }
+.mp-source-meta { color: var(--ink-2); font-size: 10.5px; }
+.mp-source-span { padding: 3px 4px; margin: 2px 0; font-size: 11px; display: flex; gap: 6px; justify-content: space-between; }
+.mp-source-span.is-hit { background: var(--mark); }
+.mp-link { background: none; border: 0; color: var(--series-1); cursor: pointer; white-space: nowrap; padding: 0; }
+.mp-quote { margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--line); }
+.mp-empty { color: var(--ink-2); font-style: italic; }
+.mp-ev-note { color: var(--ink-2); font-size: 10.5px; margin-top: 6px; }
+aside > .mp-btn { margin-top: 8px; width: 100%; }
+.mp-table { font-size: 11px; }
+.mp-table th { text-align: left; text-transform: uppercase; font-weight: 600; color: var(--ink-2); font-size: 10.5px; border-bottom: 1px solid var(--axis); padding: 3px 8px 3px 0; position: sticky; top: 0; background: var(--surface); }
+.mp-table td { border-bottom: 1px solid var(--grid); padding: 3px 8px 3px 0; vertical-align: top; }
+.mp-table tr:hover td { background: var(--surface-2); }
+.mp-table-wrap { background: var(--surface); margin-top: 8px; }
+.mp-tile { background: var(--surface); border: 1px solid var(--line); padding: 6px 10px; }
+.mp-tile-label { text-transform: uppercase; color: var(--ink-2); font-size: 10.5px; letter-spacing: .06em; }
+.mp-tile-value { font-size: 26px; font-weight: 700; display: flex; gap: 10px; align-items: center; font-variant-numeric: proportional-nums; }
+.mp-tile-value .mp-badge { font-size: 10px; margin-left: 0; font-weight: 400; }
+.mp-tile-empty { font-size: 16px; font-weight: 700; color: var(--ink-2); margin: 6px 0; }
+.mp-tile-sub { color: var(--ink-2); font-size: 11px; }
+.mp-saydo-body { margin-top: 8px; }
+.mp-fail-list { padding-left: 18px; }
+.mp-viewer-box { background: var(--surface); border: 1px solid var(--axis); padding: 10px 14px; }
+.mp-viewer-top { border-bottom: 1px solid var(--line); padding-bottom: 6px; color: var(--chrome); }
+.mp-viewer-link { color: var(--series-1); }
+.mp-viewer-page { background: var(--surface-2); padding: 14px 20px; margin-top: 8px; }
+.mp-viewer-note { color: var(--ink-2); font-size: 10.5px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">MPB&gt;</div>
+  <div class="ticker">
+    <span><b>PETR4</b> PETROBRAS</span><span>SELIC <b>15,00</b> <span class="up">▲ regime alto v1</span></span>
+    <span>DATA-BASE <b>2026-12-17</b></span><span>KB <b>2026-12-15</b></span><span>POLÍTICA <b>v1</b></span><span>κ médio <b>0,63</b></span>
+  </div>
+  <button type="button" data-mp-theme data-light="CLARO" data-dark="ESCURO">CLARO</button>
+  <a href="index.html" style="color:var(--ink-2);padding:0 10px;text-decoration:none;border-left:1px solid var(--line);height:100%;display:flex;align-items:center">ESTILOS</a>
+</div>
+<nav class="fkeys" role="tablist">
+  <button type="button" data-mp-tab="timeline"><kbd>1</kbd>Linha do tempo</button>
+  <button type="button" data-mp-tab="saydo"><kbd>2</kbd>Dito × Feito</button>
+  <button type="button" data-mp-tab="ask" class="is-active"><kbd>3</kbd>Perguntar</button>
+  <button type="button" data-mp-tab="evals"><kbd>4</kbd>Avaliações</button>
+  <div class="filters"><span>EMP <b>PETR4</b></span><span>EXEC <b>CEO+CFO</b></span><span>PER <b>1T15–4T25</b></span><span>TRECHO <b>TODOS</b></span></div>
+</nav>
+<div class="work">
+  <main>
+    <section data-mp-view="timeline">
+      <div class="view-head"><h1>Linha do tempo · discurso por executivo</h1><button type="button" data-mp-table>[T] Tabela</button></div>
+      <div data-mp="timeline"></div>
+    </section>
+    <section data-mp-view="saydo" hidden>
+      <div class="view-head"><h1>Dito × Feito · credibilidade</h1></div>
+      <div data-mp="saydo"></div>
+    </section>
+    <section data-mp-view="ask" hidden>
+      <div class="view-head"><h1>Perguntar · fatos / análogos / inferência</h1></div>
+      <div data-mp="ask"></div>
+    </section>
+    <section data-mp-view="evals" hidden>
+      <div class="view-head"><h1>Avaliações · quanto confiar</h1></div>
+      <div data-mp="evals"></div>
+    </section>
+  </main>
+  <aside data-mp-evidence-wrap class="is-open"><div data-mp="evidence"></div></aside>
+</div>
+<div class="status"><span><kbd>/</kbd> perguntar</span><span><kbd>1-4</kbd> telas</span><span><kbd>E</kbd> evidências</span><span><kbd>T</kbd> tabela</span><span><kbd>←→</kbd> trimestre</span><span class="proto">PROTÓTIPO · DADOS E CITAÇÕES FICTÍCIOS</span></div>
+<script src="shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+/* Mechanics shared by all style prototypes. Looks live in each page. */
+[hidden] { display: none !important; }
+.mp-svg { display: block; overflow: visible; font-family: var(--font-chart); }
+.mp-svg text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.mp-svg .mp-lane-label { fill: var(--ink); font-weight: 600; font-size: 11px; }
+.mp-svg .mp-lane-text { fill: var(--ink); font-size: 10.5px; }
+.mp-svg .mp-end-label { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.mp-svg .mp-row-label { fill: var(--ink); font-size: 12px; }
+.mp-svg .mp-row-label.is-muted { fill: var(--ink-2); }
+.mp-svg .mp-ref-label { fill: var(--ink-2); font-size: 10.5px; }
+.mp-lane { fill: var(--surface-2); stroke-width: 1.5; stroke-opacity: .9; }
+.mp-grid { stroke: var(--grid); stroke-width: 1; }
+.mp-baseline, .mp-axis { stroke: var(--axis); stroke-width: 1; }
+.mp-succession { stroke: var(--axis); stroke-width: 1; opacity: .7; }
+.mp-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.mp-dot { stroke: var(--surface); stroke-width: 2; }
+.mp-dot-hollow { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.mp-crosshair { stroke: var(--ink-2); stroke-width: 1; }
+.mp-ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.mp-col:hover rect:not(:last-child) { filter: brightness(1.12); }
+.mp-num { font-variant-numeric: tabular-nums; }
+.mp-chart { overflow-x: auto; }
+.mp-key-line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
+.mp-key-rect { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.mp-key-regime { background: var(--regime-key, var(--regime)); border: 1px solid var(--grid); }
+.mp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.mp-legend-note { margin-left: auto; color: var(--ink-2); }
+.mp-grid-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--mp-gap, 12px); }
+.mp-panel.is-insufficient .mp-svg { opacity: .75; }
+.mp-tooltip, .mp-hovercard { position: absolute; z-index: 50; pointer-events: none; max-width: 340px; }
+.mp-tip-row { display: flex; gap: 8px; align-items: baseline; }
+.mp-tip-key { display: inline-block; width: 12px; height: 2px; align-self: center; flex: none; }
+.mp-tip-label { color: var(--ink-2); }
+.mp-viewer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0,0,0,.45); }
+.mp-viewer-box { width: min(680px, 92vw); max-height: 86vh; overflow: auto; }
+.mp-viewer-top { display: flex; gap: 12px; align-items: center; }
+.mp-viewer-top span:first-child { flex: 1; }
+.mp-viewer-line { height: 8px; margin: 10px 0; background: var(--grid); border-radius: 2px; }
+.mp-viewer-line:nth-child(3n) { width: 72%; }
+.mp-table-wrap { overflow: auto; max-height: 420px; }
+.mp-table { border-collapse: collapse; width: 100%; }
+.mp-outcome { display: grid; grid-template-columns: minmax(180px, 1.3fr) 220px minmax(150px, 1fr); gap: 12px; align-items: center; }
+.mp-outcome-label { display: flex; flex-direction: column; }
+.mp-status.is-good { color: var(--status-good-ink, var(--status-good)); }
+.mp-status.is-warn { color: var(--status-warn-ink, var(--status-warn)); }
+.mp-status.is-crit { color: var(--status-crit-ink, var(--status-crit)); }
+.mp-status.is-neutral { color: var(--ink-2); }
+.mp-saydo-top { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: var(--mp-gap, 12px); }
+.mp-strip-row { display: flex; gap: 10px; font-size: 18px; }
+.mp-strip-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+.mp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--mp-gap, 12px); }
+.mp-feedback { display: inline-flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.mp-fact:focus-within .mp-feedback { opacity: 1; }
+.mp-fact:hover .mp-feedback { opacity: 1; }
+.mp-icon-btn { background: none; border: 0; cursor: pointer; font-size: 12px; padding: 2px; }
+.mp-source.is-removed { opacity: .45; }
+.mp-source.is-removed .mp-source-title { text-decoration: line-through; }
+.mp-proto-note { font-size: 11px; }
+.mp-bench td { padding-left: 8px !important; }
+.mp-bench td.is-picked { background: color-mix(in srgb, var(--series-1) 12%, transparent); box-shadow: inset 3px 0 0 var(--series-1); }
+.mp-table td:nth-child(-n+2) { white-space: nowrap; }
+.mp-lang { font: 600 9.5px/1 var(--font-chart); letter-spacing: .04em; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 3px; padding: 1px 3px; margin-left: 3px; vertical-align: 2px; }
